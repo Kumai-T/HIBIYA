@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>HIBIYA_MUSIC_FES (HMF_3.glb / HIBIYA_3.usdz)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- model-viewer 本体（ESM版） -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    body { margin: 0; background: #111; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    model-viewer {
+      width: 100%;
+      height: 70vh;
+      background: #000;
+      border-radius: 12px;
+    }
+    .hint { opacity: .8; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>HIBIYA_MUSIC_FES</h1>
+
+    <model-viewer
+      src="./HMF_3.glb"
+      ios-src="./HIBIYA_3.usdz"
+      ar
+      ar-modes="scene-viewer quick-look webxr"
+      ar-scale="auto"
+      camera-controls
+      touch-action="pan-y"
+      tone-mapping="aces"
+      poster=""
+      shadow-intensity="1"
+      environment-image="neutral"
+      exposure="1"
+      disable-zoom="false"
+      interaction-prompt="auto"
+      alt="3Dモデルを AR で表示">
+      
+      <!-- 読み込み進捗（スクリプトが参照する要素を用意） -->
+      <div slot="progress-bar" style="display:flex; align-items:center; gap:8px; padding:8px;">
+        <div style="width:100%; height:4px; background:#333; border-radius:2px; overflow:hidden;">
+          <div id="bar" style="width:0%; height:100%; background:#09f;"></div>
+        </div>
+        <span id="pct" style="min-width:3em; font-variant-numeric: tabular-nums;">0%</span>
+      </div>
+
+      <!-- AR 起動ボタン（iOS では Quick Look を起動） -->
+      <button slot="ar-button" style="
+        position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+        background: #0ea5e9; color: #fff; border: 0; padding: 12px 18px;
+        border-radius: 9999px; font-size: 16px; box-shadow: 0 6px 20px rgba(14,165,233,.4);
+      ">
+        ARで表示
+      </button>
+
+      <!-- AR 非対応時のメッセージ -->
+      <div slot="ar-button" id="ar-fallback" style="display:none; position:absolute; left:50%; bottom:16px; transform:translateX(-50%); color:#bbb;">
+        お使いの端末/ブラウザは AR に対応していません
+      </div>
+    </model-viewer>
+
+    <p class="hint">
+      📱 iOS（Safari）は <code>HIBIYA_3.usdz</code>（Quick Look）を、Android（Chrome）は <code>HMF_3.glb</code>（Scene Viewer）を自動で使用します。<br>
+      🔒 AR は基本的に HTTPS サイトでのみ起動します（ローカル検証は <code>http://localhost</code> でも可）。
+    </p>
+  </div>
+
+  <script>
+    // 進捗バー更新
+    const mv = document.querySelector('model-viewer');
+    const bar = document.getElementById('bar');
+    const pct = document.getElementById('pct');
+
+    mv.addEventListener('progress', (e) => {
+      if (!e.detail || typeof e.detail.totalProgress !== 'number') return;
+      const p = Math.round((1 - e.detail.totalProgress) * 100);
+      if (bar) bar.style.width = `${p}%`;
+      if (pct) pct.textContent = `${p}%`;
+    });
+
+    // AR非対応時のフォールバック表示
+    mv.addEventListener('ar-status', (event) => {
+      const fallback = document.getElementById('ar-fallback');
+      if (fallback) {
+        if (event.detail.status === 'not-presenting' && !mv.canActivateAR) {
+          fallback.style.display = 'block';
+        } else {
+          fallback.style.display = 'none';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+``
